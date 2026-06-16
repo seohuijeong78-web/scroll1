@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diagonal Spline Scroll</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://prod.spline.design" crossorigin />
+    <link rel="modulepreload" href="./node_modules/@splinetool/runtime/build/runtime.js" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;900&family=Orbitron:wght@300;400;500;600;700;800;900&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <link rel="stylesheet" href="./src/section3-vent.css" />
+    <link rel="stylesheet" href="./src/section3-insights.css" />
+    <link rel="stylesheet" href="./src/section3-cosmic.css" />
+    <link rel="stylesheet" href="./src/section3-reset.css" />
+    <link rel="stylesheet" href="./src/section3-overlay-close.css" />
+  </head>
+  <body>
+    <div class="top-capsule-wrap">
+      <div class="top-capsule-block">
+        <div class="top-capsule-rain">
+          <canvas class="top-capsule-rain-canvas"></canvas>
+        </div>
+        <div class="top-capsule-glow" aria-hidden="true"></div>
+        <div class="top-capsule"></div>
+      </div>
+
+      <div class="top-media-bar">
+        <button class="top-media-arrow top-media-arrow--prev" type="button" aria-label="Previous">
+          <span aria-hidden="true">&lt;&lt;</span>
+        </button>
+        <button class="top-media-arrow top-media-arrow--next" type="button" aria-label="Next">
+          <span aria-hidden="true">&gt;&gt;</span>
+        </button>
+      </div>
+    </div>
+
+    <main class="scroll-stage">
+      <section class="section section1" data-section="1">
+        <canvas class="spline-viewer" id="section1-canvas" aria-label="Section 1 Spline scene"></canvas>
+      </section>
+
+      <section class="section section2" data-section="2">
+        <div class="section2-layout">
+          <div class="section2-title-zone">
+            <h2 class="section2-headline" aria-label="Digital Mind Therapy">
+              <span class="section2-headline-line">DIGITAL</span>
+              <span class="section2-headline-line">MIND</span>
+              <span class="section2-headline-line">THERAPY</span>
+            </h2>
+          </div>
+          <div class="section2-center" aria-hidden="true"></div>
+          <div class="section2-copy-zone">
+            <p class="section2-copy">
+              <span class="section2-copy-line">이 웹사이트는 현실의 소음에서 벗어나</span>
+              <span class="section2-copy-line">잠시 숨을 고르고 싶은 현대인들을 위한</span>
+              <span class="section2-copy-line">디지털 심리 테라피 공간입니다.</span>
+              <span class="section2-copy-line">디지털 공간 안에서 온전한</span>
+              <span class="section2-copy-line">심리적 환기를 돕고자 합니다.</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section3" data-section="3">
+        <div class="therapy-room-section">
+          <canvas
+            class="spline-viewer section3-canvas"
+            id="section3-canvas"
+            aria-label="Section 3 Spline scene"
+          ></canvas>
+
+          <div class="orbit-container" aria-hidden="true"></div>
+
+          <div class="box-labels">
+            <div class="box-label" data-box-index="0">
+              <h2>INSIGHTS AND TIPS</h2>
+              <p>NEW PERSPECTIVE</p>
+            </div>
+            <div class="box-label" data-box-index="1">
+              <h2>RESET</h2>
+              <p>RETURNING TO ZERO</p>
+            </div>
+            <div class="box-label" data-box-index="2">
+              <h2>0.0Hz</h2>
+              <p>EMPTYING YOUT EMOTIONS</p>
+            </div>
+            <div class="box-label" data-box-index="3">
+              <h2>COSMIC STUDIO</h2>
+              <p>DESIGNING PERSONAL SPACE</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="bottom-left-prompt" aria-label="Site navigation links" hidden aria-hidden="true">
+      <p
+        class="bottom-left-prompt__title"
+        data-typing-text="WHAT ARE YOU LOOKING FOR?"
+      ></p>
+      <ul class="bottom-left-prompt__list">
+        <li data-box-card-index="2">
+          <span class="bottom-left-prompt__arrow" aria-hidden="true">-&gt;</span>
+          <span class="bottom-left-prompt__label" data-typing-text="잔잔한 비우기"></span>
+        </li>
+        <li data-box-card-index="1">
+          <span class="bottom-left-prompt__arrow" aria-hidden="true">-&gt;</span>
+          <span class="bottom-left-prompt__label" data-typing-text="격렬한 소멸"></span>
+        </li>
+        <li data-box-card-index="3">
+          <span class="bottom-left-prompt__arrow" aria-hidden="true">-&gt;</span>
+          <span class="bottom-left-prompt__label" data-typing-text="커스텀 스페이스"></span>
+        </li>
+        <li data-box-card-index="0">
+          <span class="bottom-left-prompt__arrow" aria-hidden="true">-&gt;</span>
+          <span class="bottom-left-prompt__label" data-typing-text="솔루션 탐색"></span>
+        </li>
+      </ul>
+    </aside>
+
+    <div class="insights-overlay" id="section3-insights-overlay" hidden aria-hidden="true">
+      <div class="hud-container insights-scene">
+        <div class="insights-intro" aria-label="INSIGHTS AND TIPS NEW PERSPECTIVE">
+          <h2
+            class="insights-intro__title overlay-glitch-text"
+            data-glitch-text="INSIGHTS AND TIPS"
+            aria-hidden="true"
+          ></h2>
+          <p
+            class="insights-intro__tagline overlay-glitch-text"
+            data-glitch-text="NEW PERSPECTIVE"
+            aria-hidden="true"
+          ></p>
+        </div>
+
+        <iframe
+          class="insights-overlay__frame"
+          data-src="./insights.html"
+          title="Insights and Tips"
+        ></iframe>
+
+        <div class="corner-line top-left" aria-hidden="true"></div>
+        <div class="corner-line top-right" aria-hidden="true"></div>
+        <div class="corner-line bottom-left" aria-hidden="true"></div>
+        <div class="corner-line bottom-right" aria-hidden="true"></div>
+      </div>
+      <div class="section3-overlay-controls">
+        <button
+          type="button"
+          class="section3-overlay-guide cipher-text"
+          data-cipher-text="QUICK GUIDE"
+        ></button>
+        <button
+          type="button"
+          class="section3-overlay-close cipher-text"
+          data-cipher-text="&lt;- CLOSE"
+          aria-label="Close overlay"
+        ></button>
+      </div>
+      <div class="section3-quick-guide-panel" hidden aria-hidden="true" role="dialog" aria-label="Quick guide">
+        <button type="button" class="section3-quick-guide-panel__close" aria-label="Close guide">×</button>
+        <div class="section3-quick-guide-panel__body">
+          <p class="section3-quick-guide-panel__title">INSIGHTS AND TIPS // NEW PERSPECTIVE</p>
+          <div class="insights-guide-symbols" aria-label="Insight symbol types">
+            <article class="insights-guide-symbol insights-guide-symbol--minimal">
+              <svg class="insights-guide-symbol__wire" viewBox="0 0 140 216" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="51.7" y1="62.6" x2="24.3" y2="104.4" />
+                  <line x1="44.0" y1="98.3" x2="24.3" y2="104.4" />
+                  <line x1="51.7" y1="62.6" x2="44.0" y2="98.3" />
+                  <line x1="88.3" y1="77.5" x2="44.0" y2="98.3" />
+                  <line x1="51.7" y1="62.6" x2="88.3" y2="77.5" />
+                  <line x1="88.3" y1="77.5" x2="96.0" y2="70.8" />
+                  <line x1="51.7" y1="62.6" x2="96.0" y2="70.8" />
+                  <line x1="96.0" y1="70.8" x2="56.4" y2="87.4" />
+                  <line x1="51.7" y1="62.6" x2="56.4" y2="87.4" />
+                  <line x1="56.4" y1="87.4" x2="24.3" y2="104.4" />
+                  <line x1="44.0" y1="98.3" x2="83.6" y2="128.6" />
+                  <line x1="88.3" y1="77.5" x2="83.6" y2="128.6" />
+                  <line x1="44.0" y1="145.2" x2="24.3" y2="104.4" />
+                  <line x1="44.0" y1="145.2" x2="44.0" y2="98.3" />
+                  <line x1="51.7" y1="138.5" x2="56.4" y2="87.4" />
+                  <line x1="51.7" y1="138.5" x2="24.3" y2="104.4" />
+                  <line x1="96.0" y1="117.7" x2="96.0" y2="70.8" />
+                  <line x1="96.0" y1="117.7" x2="56.4" y2="87.4" />
+                  <line x1="88.3" y1="77.5" x2="115.7" y2="111.6" />
+                  <line x1="96.0" y1="70.8" x2="115.7" y2="111.6" />
+                  <line x1="88.3" y1="153.4" x2="83.6" y2="128.6" />
+                  <line x1="44.0" y1="145.2" x2="83.6" y2="128.6" />
+                  <line x1="88.3" y1="153.4" x2="44.0" y2="145.2" />
+                  <line x1="51.7" y1="138.5" x2="44.0" y2="145.2" />
+                  <line x1="51.7" y1="138.5" x2="88.3" y2="153.4" />
+                  <line x1="51.7" y1="138.5" x2="96.0" y2="117.7" />
+                  <line x1="88.3" y1="153.4" x2="96.0" y2="117.7" />
+                  <line x1="96.0" y1="117.7" x2="115.7" y2="111.6" />
+                  <line x1="88.3" y1="153.4" x2="115.7" y2="111.6" />
+                  <line x1="115.7" y1="111.6" x2="83.6" y2="128.6" />
+                </g>
+              </svg>
+              <div class="insights-guide-symbol__content">
+                <span class="insights-guide-symbol__type">TYPE // 01</span>
+                <div class="insights-guide-symbol__labels">
+                  <h3 class="insights-guide-symbol__name">MINIMAL</h3>
+                  <p class="insights-guide-symbol__desc">사소한 행동 미션 수행</p>
+                </div>
+              </div>
+            </article>
+            <article class="insights-guide-symbol insights-guide-symbol--catharsis">
+              <svg class="insights-guide-symbol__wire" viewBox="0 0 140 216" aria-hidden="true">
+                <defs>
+                  <radialGradient id="insights-guide-glow-catharsis" cx="50%" cy="52%" r="42%">
+                    <stop offset="0%" stop-color="hsl(145, 85%, 45%)" stop-opacity="0.42" />
+                    <stop offset="100%" stop-color="hsl(145, 85%, 45%)" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="70" cy="108" r="34" fill="url(#insights-guide-glow-catharsis)" />
+                <g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="51.7" y1="62.6" x2="24.3" y2="104.4" />
+                  <line x1="44.0" y1="98.3" x2="24.3" y2="104.4" />
+                  <line x1="51.7" y1="62.6" x2="44.0" y2="98.3" />
+                  <line x1="88.3" y1="77.5" x2="44.0" y2="98.3" />
+                  <line x1="51.7" y1="62.6" x2="88.3" y2="77.5" />
+                  <line x1="88.3" y1="77.5" x2="96.0" y2="70.8" />
+                  <line x1="51.7" y1="62.6" x2="96.0" y2="70.8" />
+                  <line x1="96.0" y1="70.8" x2="56.4" y2="87.4" />
+                  <line x1="51.7" y1="62.6" x2="56.4" y2="87.4" />
+                  <line x1="56.4" y1="87.4" x2="24.3" y2="104.4" />
+                  <line x1="44.0" y1="98.3" x2="83.6" y2="128.6" />
+                  <line x1="88.3" y1="77.5" x2="83.6" y2="128.6" />
+                  <line x1="44.0" y1="145.2" x2="24.3" y2="104.4" />
+                  <line x1="44.0" y1="145.2" x2="44.0" y2="98.3" />
+                  <line x1="51.7" y1="138.5" x2="56.4" y2="87.4" />
+                  <line x1="51.7" y1="138.5" x2="24.3" y2="104.4" />
+                  <line x1="96.0" y1="117.7" x2="96.0" y2="70.8" />
+                  <line x1="96.0" y1="117.7" x2="56.4" y2="87.4" />
+                  <line x1="88.3" y1="77.5" x2="115.7" y2="111.6" />
+                  <line x1="96.0" y1="70.8" x2="115.7" y2="111.6" />
+                  <line x1="88.3" y1="153.4" x2="83.6" y2="128.6" />
+                  <line x1="44.0" y1="145.2" x2="83.6" y2="128.6" />
+                  <line x1="88.3" y1="153.4" x2="44.0" y2="145.2" />
+                  <line x1="51.7" y1="138.5" x2="44.0" y2="145.2" />
+                  <line x1="51.7" y1="138.5" x2="88.3" y2="153.4" />
+                  <line x1="51.7" y1="138.5" x2="96.0" y2="117.7" />
+                  <line x1="88.3" y1="153.4" x2="96.0" y2="117.7" />
+                  <line x1="96.0" y1="117.7" x2="115.7" y2="111.6" />
+                  <line x1="88.3" y1="153.4" x2="115.7" y2="111.6" />
+                  <line x1="115.7" y1="111.6" x2="83.6" y2="128.6" />
+                </g>
+              </svg>
+              <div class="insights-guide-symbol__content">
+                <span class="insights-guide-symbol__type">TYPE // 02</span>
+                <div class="insights-guide-symbol__labels">
+                  <h3 class="insights-guide-symbol__name">CATHARSIS</h3>
+                  <p class="insights-guide-symbol__desc">부정적 감정 정화 팁</p>
+                </div>
+              </div>
+            </article>
+            <article class="insights-guide-symbol insights-guide-symbol--recommend">
+              <svg class="insights-guide-symbol__wire" viewBox="0 0 140 216" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="51.7" y1="62.6" x2="24.3" y2="104.4" />
+                  <line x1="44.0" y1="98.3" x2="24.3" y2="104.4" />
+                  <line x1="51.7" y1="62.6" x2="44.0" y2="98.3" />
+                  <line x1="88.3" y1="77.5" x2="44.0" y2="98.3" />
+                  <line x1="51.7" y1="62.6" x2="88.3" y2="77.5" />
+                  <line x1="88.3" y1="77.5" x2="96.0" y2="70.8" />
+                  <line x1="51.7" y1="62.6" x2="96.0" y2="70.8" />
+                  <line x1="96.0" y1="70.8" x2="56.4" y2="87.4" />
+                  <line x1="51.7" y1="62.6" x2="56.4" y2="87.4" />
+                  <line x1="56.4" y1="87.4" x2="24.3" y2="104.4" />
+                  <line x1="44.0" y1="98.3" x2="83.6" y2="128.6" />
+                  <line x1="88.3" y1="77.5" x2="83.6" y2="128.6" />
+                  <line x1="44.0" y1="145.2" x2="24.3" y2="104.4" />
+                  <line x1="44.0" y1="145.2" x2="44.0" y2="98.3" />
+                  <line x1="51.7" y1="138.5" x2="56.4" y2="87.4" />
+                  <line x1="51.7" y1="138.5" x2="24.3" y2="104.4" />
+                  <line x1="96.0" y1="117.7" x2="96.0" y2="70.8" />
+                  <line x1="96.0" y1="117.7" x2="56.4" y2="87.4" />
+                  <line x1="88.3" y1="77.5" x2="115.7" y2="111.6" />
+                  <line x1="96.0" y1="70.8" x2="115.7" y2="111.6" />
+                  <line x1="88.3" y1="153.4" x2="83.6" y2="128.6" />
+                  <line x1="44.0" y1="145.2" x2="83.6" y2="128.6" />
+                  <line x1="88.3" y1="153.4" x2="44.0" y2="145.2" />
+                  <line x1="51.7" y1="138.5" x2="44.0" y2="145.2" />
+                  <line x1="51.7" y1="138.5" x2="88.3" y2="153.4" />
+                  <line x1="51.7" y1="138.5" x2="96.0" y2="117.7" />
+                  <line x1="88.3" y1="153.4" x2="96.0" y2="117.7" />
+                  <line x1="96.0" y1="117.7" x2="115.7" y2="111.6" />
+                  <line x1="88.3" y1="153.4" x2="115.7" y2="111.6" />
+                  <line x1="115.7" y1="111.6" x2="83.6" y2="128.6" />
+                </g>
+              </svg>
+              <div class="insights-guide-symbol__content">
+                <span class="insights-guide-symbol__type">TYPE // 03</span>
+                <div class="insights-guide-symbol__labels">
+                  <h3 class="insights-guide-symbol__name">RECOMMEND</h3>
+                  <p class="insights-guide-symbol__desc">상황별 솔루션 제안</p>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+      <p class="insights-overlay__hint">Scroll to close</p>
+    </div>
+
+    <div class="cosmic-overlay" id="section3-cosmic-overlay" hidden aria-hidden="true">
+      <div class="hud-container cosmic-scene">
+        <div class="cosmic-intro" aria-label="COSMIC STUDIO DESIGNING PERSONAL SPACE">
+          <h2
+            class="cosmic-intro__title overlay-glitch-text"
+            data-glitch-text="COSMIC STUDIO"
+            aria-hidden="true"
+          ></h2>
+          <p
+            class="cosmic-intro__tagline overlay-glitch-text"
+            data-glitch-text="DESIGNING PERSONAL SPACE"
+            aria-hidden="true"
+          ></p>
+        </div>
+
+        <iframe
+          class="cosmic-overlay__frame"
+          data-src="./cosmic-studio.html"
+          title="Cosmic Studio"
+        ></iframe>
+
+        <div class="corner-line top-left" aria-hidden="true"></div>
+        <div class="corner-line top-right" aria-hidden="true"></div>
+        <div class="corner-line bottom-left" aria-hidden="true"></div>
+        <div class="corner-line bottom-right" aria-hidden="true"></div>
+      </div>
+      <div class="section3-overlay-controls">
+        <button
+          type="button"
+          class="section3-overlay-guide cipher-text"
+          data-cipher-text="QUICK GUIDE"
+        ></button>
+        <button
+          type="button"
+          class="section3-overlay-close cipher-text"
+          data-cipher-text="&lt;- CLOSE"
+          aria-label="Close overlay"
+        ></button>
+      </div>
+      <div class="section3-quick-guide-panel" hidden aria-hidden="true" role="dialog" aria-label="Quick guide">
+        <button type="button" class="section3-quick-guide-panel__close" aria-label="Close guide">×</button>
+        <div class="section3-quick-guide-panel__body">
+          <p class="section3-quick-guide-panel__title">COSMIC STUDIO // DESIGNING PERSONAL SPACE</p>
+          <p class="section3-quick-guide-panel__line">좋아하는 단어나 글자를 입력해 나만의 소우주를 채워 보세요.</p>
+          <p class="section3-quick-guide-panel__line">색을 고른 뒤 INJECT를 누르면 궤도 위에 천체가 떠오릅니다.</p>
+        </div>
+      </div>
+      <p class="cosmic-overlay__hint">Scroll to close</p>
+    </div>
+
+    <div class="reset-overlay" id="section3-reset-overlay" hidden aria-hidden="true">
+      <div class="hud-container reset-scene">
+        <div class="reset-intro" aria-label="RESET RETURNING TO ZERO">
+          <h2
+            class="reset-intro__title overlay-glitch-text"
+            data-glitch-text="RESET"
+            aria-hidden="true"
+          >RESET</h2>
+          <p
+            class="reset-intro__tagline overlay-glitch-text"
+            data-glitch-text="RETURNING TO ZERO"
+            aria-hidden="true"
+          >RETURNING TO ZERO</p>
+        </div>
+
+        <iframe
+          class="reset-overlay__frame"
+          data-src="./reset-zero.html"
+          title="Reset"
+        ></iframe>
+
+        <div class="corner-line top-left" aria-hidden="true"></div>
+        <div class="corner-line top-right" aria-hidden="true"></div>
+        <div class="corner-line bottom-left" aria-hidden="true"></div>
+        <div class="corner-line bottom-right" aria-hidden="true"></div>
+      </div>
+      <div class="section3-overlay-controls">
+        <button
+          type="button"
+          class="section3-overlay-guide cipher-text"
+          data-cipher-text="QUICK GUIDE"
+        ></button>
+        <button
+          type="button"
+          class="section3-overlay-close cipher-text"
+          data-cipher-text="&lt;- CLOSE"
+          aria-label="Close overlay"
+        ></button>
+      </div>
+      <div class="section3-quick-guide-panel" hidden aria-hidden="true" role="dialog" aria-label="Quick guide">
+        <button type="button" class="section3-quick-guide-panel__close" aria-label="Close guide">×</button>
+        <div class="section3-quick-guide-panel__body">
+          <p class="section3-quick-guide-panel__title">RESET // RETURNING TO ZERO</p>
+          <p class="section3-quick-guide-panel__line">삭제하고 싶은 부정적인 생각과 단어들을 주입(INJECT)하세요.</p>
+          <p class="section3-quick-guide-panel__line">부유하는 코드 파편들을 원하는 정화 모드로 선택하여 완전히 소멸시킵니다.</p>
+        </div>
+      </div>
+      <p class="reset-overlay__hint">Scroll to close</p>
+    </div>
+
+    <div class="vent-overlay" id="section3-vent-overlay" hidden aria-hidden="true">
+      <div class="hud-container vent-scene" data-vent-phase="intro">
+        <canvas class="vent-scene-canvas" aria-hidden="true"></canvas>
+        <div class="vent-starfield" aria-hidden="true"></div>
+
+        <svg class="vent-glitch-svg" width="0" height="0" aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="vent-rgb-split" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+              <feColorMatrix
+                in="SourceGraphic"
+                type="matrix"
+                values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="channel-red"
+              />
+              <feOffset in="channel-red" dx="-3.5" dy="0" result="red-shift" />
+              <feColorMatrix
+                in="SourceGraphic"
+                type="matrix"
+                values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
+                result="channel-blue"
+              />
+              <feOffset in="channel-blue" dx="3.5" dy="0" result="blue-shift" />
+              <feMerge>
+                <feMergeNode in="red-shift" />
+                <feMergeNode in="SourceGraphic" />
+                <feMergeNode in="blue-shift" />
+              </feMerge>
+            </filter>
+            <filter id="vent-rgb-split-soft" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+              <feColorMatrix
+                in="SourceGraphic"
+                type="matrix"
+                values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+                result="channel-red"
+              />
+              <feOffset in="channel-red" dx="-1.5" dy="0" result="red-shift" />
+              <feColorMatrix
+                in="SourceGraphic"
+                type="matrix"
+                values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
+                result="channel-blue"
+              />
+              <feOffset in="channel-blue" dx="1.5" dy="0" result="blue-shift" />
+              <feMerge>
+                <feMergeNode in="red-shift" />
+                <feMergeNode in="SourceGraphic" />
+                <feMergeNode in="blue-shift" />
+              </feMerge>
+            </filter>
+          </defs>
+        </svg>
+
+        <div class="vent-phase vent-phase--intro" aria-label="0.0Hz EMPTYING YOUR EMOTIONS">
+          <h2 class="vent-phase__hz vent-glitch-text" data-glitch-text="0.0Hz" aria-hidden="true"></h2>
+          <p class="vent-phase__tagline vent-glitch-text" data-glitch-text="EMPTYING YOUR EMOTIONS" aria-hidden="true"></p>
+        </div>
+
+        <div class="vent-phase vent-phase--input" hidden>
+          <p class="vent-input-prompt">Put a stressful thought in the star</p>
+          <canvas
+            class="vent-thought-preview"
+            hidden
+            width="200"
+            height="200"
+            aria-hidden="true"
+          ></canvas>
+          <div class="vent-input-row">
+            <input
+              type="text"
+              class="vent-input-field"
+              placeholder="What's bothering you?..."
+              maxlength="120"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="vent-input-done">DONE</button>
+          </div>
+        </div>
+
+        <div class="corner-line top-left"></div>
+        <div class="corner-line top-right"></div>
+        <div class="corner-line bottom-left"></div>
+        <div class="corner-line bottom-right"></div>
+        <div class="hud-ui">
+          <div class="hud-header">
+            <div class="title-en">0.0Hz</div>
+            <div class="sys-code">DS000C1 // SYSTEM_ACTIVE</div>
+          </div>
+          <div class="hud-footer">
+            <div>SYS.LOC // CORE_MATRIX</div>
+            <div class="counter-box vent-speed-control vent-speed-control--hidden">
+              <div
+                class="vent-speed-slider"
+                role="slider"
+                aria-label="Black hole speed"
+                aria-valuemin="10"
+                aria-valuemax="200"
+                aria-valuenow="104"
+              >
+                <div class="vent-speed-slider__track"></div>
+                <button
+                  type="button"
+                  class="vent-speed-slider__thumb"
+                  aria-label="Adjust black hole speed"
+                ></button>
+              </div>
+              <div>SENTIMENTS</div>
+              <div class="counter-num vent-speed-value">104</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section3-overlay-controls">
+        <button
+          type="button"
+          class="section3-overlay-guide cipher-text"
+          data-cipher-text="QUICK GUIDE"
+        ></button>
+        <button
+          type="button"
+          class="section3-overlay-close cipher-text"
+          data-cipher-text="&lt;- CLOSE"
+          aria-label="Close overlay"
+        ></button>
+      </div>
+      <div class="section3-quick-guide-panel" hidden aria-hidden="true" role="dialog" aria-label="Quick guide">
+        <button type="button" class="section3-quick-guide-panel__close" aria-label="Close guide">×</button>
+        <div class="section3-quick-guide-panel__body">
+          <p class="section3-quick-guide-panel__title">0.0Hz // EMPTYING YOUR EMOTIONS</p>
+          <p class="section3-quick-guide-panel__line">잡생각과 감정이 블랙홀처럼 빨려 들어가는 걸 멍하니 바라보세요.</p>
+          <p class="section3-quick-guide-panel__line">한 줄만 입력하면 됩니다. 그다음은 그냥 머물러 있으세요.</p>
+        </div>
+      </div>
+      <p class="vent-overlay__hint">Scroll to close</p>
+    </div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "@splinetool/runtime": "./node_modules/@splinetool/runtime/build/runtime.js"
+        }
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.21/dist/lenis.min.js"></script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RESET - RETURNING TO ZERO (PERFECT CENTERED)</title>
+    <style>
+        /* ==========================================
+           1. 기본 시스템 셋업 (고요한 절대 영도의 우주)
+           ========================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            background: #010103;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            font-family: 'SF Mono', 'Courier New', Courier, monospace;
+            color: #fff;
+            user-select: none;
+        }
+        #back_cosmos, #cipher_overlay {
+            display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        }
+        #back_cosmos { z-index: 1; }
+        #cipher_overlay { z-index: 2; cursor: crosshair; }
+
+        /* ==========================================
+           2. 제로 상태 UI 프레임
+           ========================================== */
+        .ui-wrapper {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* 입력창 바로 위에 유연하게 락킹되는 가이드 문구 */
+        .center-guide {
+            position: absolute;
+            bottom: calc(100% + clamp(10px, 2vw, 18px));
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(92%, 420px);
+            text-align: center;
+            color: rgba(255, 255, 255, 0.45);
+            font-size: clamp(0.62rem, 1.1vw, 0.82rem);
+            letter-spacing: 0.12em;
+            line-height: 1.7;
+            font-family: sans-serif;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+            white-space: normal;
+        }
+
+        /* ==========================================
+           3. 하이테크 컨트롤 패널 복합 레이아웃 (시각적 완벽 정중앙 고정)
+           ========================================== */
+        /* ✨ 중요 수정: 기존의 가로 정렬(flex-direction: row) 구조에서는 숨겨진 요소 때문에 정중앙이 틀어졌습니다.
+           처음에는 컨테이너 자체를 세로 정렬(column)로 두고 정중앙 기준점을 정확히 잡습니다.
+        */
+        .control-container {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            display: flex; flex-direction: column; align-items: center; gap: 20px; pointer-events: auto; z-index: 20; 
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        /* ✨ 단어 주입 시 뒤틀림 없이 정수직축 그대로 하단 중심으로 스무스하게 이동 */
+        .control-container.shifted {
+            top: auto;
+            bottom: clamp(52px, 16%, 96px);
+            transform: translate(-50%, 0);
+        }
+
+        .control-panel {
+            display: flex;
+            align-items: center;
+            gap: clamp(8px, 1.2vw, 12px);
+            background: rgba(5, 5, 10, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: clamp(6px, 1vw, 8px) clamp(12px, 2vw, 18px);
+            border-radius: 30px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            transition: border-color 0.3s;
+        }
+        .control-panel:focus-within { border-color: rgba(255, 255, 255, 0.35); }
+        .control-panel input[type="text"] {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-family: inherit;
+            font-size: clamp(0.68rem, 1.1vw, 0.82rem);
+            width: clamp(110px, 18vw, 160px);
+            letter-spacing: 0.06em;
+        }
+        .control-panel input[type="text"]::placeholder { color: rgba(255, 255, 255, 0.25); }
+        
+        .inject-btn {
+            background: transparent; border: 1px solid rgba(255, 255, 255, 0.2); color: rgba(255, 255, 255, 0.75);
+            font-family: inherit; font-size: 0.75rem; padding: 6px 16px; border-radius: 20px; cursor: pointer; letter-spacing: 2px; transition: all 0.3s;
+        }
+        .inject-btn:hover { background: #fff; color: #000; border-color: #fff; }
+
+        /* ==========================================
+           4. 싸이퍼 스타일 멀티 정화 옵션 제어 패널
+           ========================================== */
+        /* 입력창 아래쪽 배치로 변경하여 중앙 정렬 좌우 왜곡을 원천 차단 */
+        .purge-selector-frame {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(6px, 1vw, 8px);
+            background: rgba(10, 5, 6, 0.7);
+            border: 1px solid rgba(255, 59, 85, 0.25);
+            padding: clamp(5px, 1vw, 7px) clamp(10px, 1.6vw, 14px);
+            border-radius: 30px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 5px 15px rgba(255,59,85,0.08);
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.9);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            max-height: 0;
+            overflow: hidden;
+            margin-top: -10px;
+        }
+        .purge-selector-frame.is-active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+            max-height: 120px;
+            margin-top: 0;
+        }
+
+        .selector-title {
+            font-size: clamp(0.58rem, 0.95vw, 0.68rem);
+            color: rgba(255, 59, 85, 0.5);
+            letter-spacing: 0.08em;
+            font-weight: 700;
+            margin-right: 2px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255,255,255,0.6);
+            font-family: inherit;
+            font-size: clamp(0.56rem, 0.9vw, 0.66rem);
+            font-weight: 700;
+            padding: clamp(4px, 0.8vw, 5px) clamp(8px, 1.2vw, 11px);
+            border-radius: 15px;
+            cursor: pointer;
+            letter-spacing: 0.06em;
+            transition: all 0.2s;
+        }
+        .mode-btn:hover { background: rgba(255, 255, 255, 0.05); color: #fff; border-color: rgba(255,255,255,0.4); }
+        .mode-btn.burst { border-color: rgba(255, 59, 85, 0.4); color: #ff5268; }
+        .mode-btn.burst:hover { background: #ff3b55; color: #fff; border-color: #ff3b55; box-shadow: 0 0 15px rgba(255, 59, 85, 0.4); }
+    </style>
+</head>
+<body>
+
+  <canvas id="back_cosmos"></canvas>
+  <canvas id="cipher_overlay"></canvas>
+
+  <div class="ui-wrapper">
+    <div class="control-container" id="controlContainer">
+        <div class="center-guide" id="guideTxt">
+            지우고 싶은 부정적인 단어나 생각들을 하단 제어 장치에 인젝션(INJECT) 하세요.
+        </div>
+        
+        <div class="control-panel">
+            <input type="text" id="badInput" maxlength="12" placeholder="삭제할 생각 입력..." autocomplete="off">
+            <button class="inject-btn" id="injectBtn">INJECT</button>
+        </div>
+        
+        <div class="purge-selector-frame" id="purgeSelector">
+            <span class="selector-title">PURGE_MODE:</span>
+            <button class="mode-btn" onclick="startPurification('break')">CIPHER-BREAK</button>
+            <button class="mode-btn" onclick="startPurification('noise')">NOISE-OUT</button>
+            <button class="mode-btn burst" onclick="startPurification('burst')">⚡ CORE-BURST</button>
+        </div>
+    </div>
+  </div>
+
+  <script>
+    const bgCanvas = document.getElementById('back_cosmos'); const bgCtx = bgCanvas.getContext('2d');
+    const overlayCanvas = document.getElementById('cipher_overlay'); const ctx = overlayCanvas.getContext('2d');
+
+    const guideTxt = document.getElementById('guideTxt');
+    const badInput = document.getElementById('badInput');
+    const injectBtn = document.getElementById('injectBtn'); const controlContainer = document.getElementById('controlContainer');
+    const purgeSelector = document.getElementById('purgeSelector');
+
+    const BOX_W = 900;
+    const BOX_H = 550;
+
+    let W = 0;
+    let H = 0;
+
+    function unit() {
+      return Math.min(W / BOX_W, H / BOX_H);
+    }
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      bgCanvas.width = overlayCanvas.width = Math.round(W * dpr);
+      bgCanvas.height = overlayCanvas.height = Math.round(H * dpr);
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+
+    // ==========================================================================
+    // [2. 백그라운드: 절대 영도 명상 코어]
+    // ==========================================================================
+    let coreRadius = 0;
+    let pulseTime = 0;
+
+    function getTargetCoreRadius() {
+      return 115 * unit();
+    }
+
+    function drawBackgroundCosmos() {
+        bgCtx.fillStyle = '#020205'; bgCtx.fillRect(0, 0, W, H);
+        const CX = W / 2; const CY = H / 2; pulseTime += 0.006;
+        const targetCoreRadius = getTargetCoreRadius();
+        let currentR = coreRadius + Math.sin(pulseTime) * (6 * unit());
+        if (coreRadius < targetCoreRadius) coreRadius += 0.4 * unit();
+
+        const zeroGlow = bgCtx.createRadialGradient(CX, CY, 0, CX, CY, currentR * 3);
+        zeroGlow.addColorStop(0, 'rgba(255, 255, 255, 0.04)');
+        zeroGlow.addColorStop(0.5, 'rgba(230, 240, 255, 0.01)');
+        zeroGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        bgCtx.fillStyle = zeroGlow; bgCtx.fillRect(0, 0, W, H);
+
+        bgCtx.beginPath(); bgCtx.arc(CX, CY, currentR, 0, Math.PI * 2);
+        bgCtx.strokeStyle = 'rgba(255, 255, 255, 0.06)'; bgCtx.lineWidth = 1; bgCtx.stroke();
+
+        if (isFullyCleared) {
+            bgCtx.beginPath(); bgCtx.arc(CX, CY, currentR + (40 * unit()), 0, Math.PI * 2);
+            bgCtx.strokeStyle = 'rgba(255, 255, 255, 0.02)'; bgCtx.setLineDash([6, 18]); bgCtx.stroke();
+        }
+        requestAnimationFrame(drawBackgroundCosmos);
+    }
+
+    // ==========================================================================
+    // [3. 멀티 매트릭스 부유 시스템 엔진]
+    // ==========================================================================
+    let floatingWords = []; const cipherChars = "!<>-_\\/[]{}—=+*^?#019";
+    let isDrawing = false; let isFullyCleared = false;
+    let selectedPurgeMode = null; 
+    let totalInitialCharacters = 0;
+
+    function injectTargetNoise() {
+        let text = badInput.value.trim().toUpperCase(); if (!text) return;
+
+        const spawnCount = 8;
+        const spawnMargin = 72 * unit();
+        const spawnWidth = Math.max(W - spawnMargin * 2 - 80 * unit(), 40);
+        const spawnHeight = Math.max(H - spawnMargin * 2 - 60 * unit(), 40);
+
+        for (let i = 0; i < spawnCount; i++) {
+            let charStates = [];
+            for (let j = 0; j < text.length; j++) {
+                charStates.push({
+                    origin: text[j], current: text[j], isEased: false,
+                    glitchTimer: Math.random() * 50, opacity: 0.72,
+                    pX: 0, pY: 0, pVx: 0, pVy: 0 
+                });
+            }
+            totalInitialCharacters += text.length;
+            floatingWords.push({
+                chars: charStates, x: spawnMargin + Math.random() * spawnWidth, y: spawnMargin + Math.random() * spawnHeight,
+                vx: (Math.random() - 0.5) * 0.6 * unit(), vy: (Math.random() - 0.5) * 0.6 * unit(), textLength: text.length,
+                isBursting: false
+            });
+        }
+        controlContainer.classList.add('shifted');
+        purgeSelector.classList.add('is-active');
+        guideTxt.innerHTML = "단어 메트릭스가 주입되었습니다. 원하는 정화 알고리즘 모드를 선택하세요.";
+        badInput.value = "";
+    }
+
+    injectBtn.addEventListener('click', injectTargetNoise);
+    badInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') injectTargetNoise(); });
+
+    window.startPurification = function(mode) {
+        if (floatingWords.length === 0) return;
+        selectedPurgeMode = mode;
+        controlContainer.style.opacity = "0"; controlContainer.style.pointerEvents = "none";
+
+        guideTxt.style.position = "absolute"; guideTxt.style.bottom = "auto";
+        guideTxt.style.top = "50%"; guideTxt.style.left = "50%"; guideTxt.style.transform = "translate(-50%, -50%)";
+        document.body.appendChild(guideTxt);
+
+        if (mode === 'burst') {
+            guideTxt.innerHTML = "중앙 제로 매트릭스 동기화 완료. 단어 코드가 일제히 붕괴 폭발합니다.";
+            setTimeout(triggerCoreBurst, 600); 
+        } else {
+            guideTxt.innerHTML = `[${mode.toUpperCase()} MODE] 활성화. 화면 위 단어들을 마우스로 긁어내 지우세요.`;
+        }
+    };
+
+    function drawCipherOverlay() {
+        if (isFullyCleared) return;
+        ctx.clearRect(0, 0, W, H);
+        
+        if (floatingWords.length > 0) {
+            if (selectedPurgeMode && selectedPurgeMode !== 'burst') {
+                ctx.fillStyle = 'rgba(6, 6, 10, 0.45)'; ctx.fillRect(0, 0, W, H);
+            }
+            ctx.font = `700 ${Math.max(11, Math.round(18 * unit()))}px 'SF Mono', monospace`; ctx.textBaseline = "top";
+
+            const charStep = 13 * unit();
+            const edgePad = 20 * unit();
+
+            floatingWords.forEach((word) => {
+                if (!word.isBursting) {
+                    word.x += word.vx; word.y += word.vy;
+                    if (word.x < edgePad || word.x > W - (word.textLength * charStep) - edgePad) word.vx *= -1;
+                    if (word.y < edgePad || word.y > H - (25 * unit())) word.vy *= -1;
+                }
+
+                word.chars.forEach((cState, index) => {
+                    if (cState.isEased) return;
+
+                    if (word.isBursting) {
+                        cState.pX += cState.pVx; cState.pY += cState.pVy;
+                        cState.opacity -= 0.015; 
+                        if (cState.opacity <= 0) { cState.isEased = true; return; }
+                    }
+
+                    cState.glitchTimer += 1;
+                    if (selectedPurgeMode && cState.glitchTimer > 160) {
+                        if (Math.random() < 0.15) {
+                            cState.current = cipherChars[Math.floor(Math.random() * cipherChars.length)];
+                        } else {
+                            cState.current = cState.origin;
+                        }
+                        if (cState.glitchTimer > 190) cState.glitchTimer = 0;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = cState.opacity;
+                    ctx.fillStyle = cState.current === cState.origin ? "rgba(255, 255, 255, 0.72)" : "rgba(255, 70, 90, 0.65)";
+                    
+                    let drawX = word.x + (index * charStep) + cState.pX;
+                    let drawY = word.y + cState.pY;
+                    ctx.fillText(cState.current, drawX, drawY);
+                    ctx.restore();
+                });
+            });
+        }
+        requestAnimationFrame(drawCipherOverlay);
+    }
+
+    // ==========================================================================
+    // [4. 인터랙션 및 폭발 파괴 분기 수식 알고리즘]
+    // ==========================================================================
+    const scratchRadius = 40 * unit();
+
+    function checkAndEraseCipher(clientX, clientY) {
+        if (isFullyCleared || !selectedPurgeMode || selectedPurgeMode === 'burst') return;
+
+        const charStep = 13 * unit();
+
+        floatingWords.forEach((word) => {
+            word.chars.forEach((cState, index) => {
+                if (cState.isEased) return;
+
+                let charX = word.x + (index * charStep) + (6 * unit()); let charY = word.y + (10 * unit());
+                let dx = charX - clientX; let dy = charY - clientY;
+
+                if (dx * dx + dy * dy < scratchRadius * scratchRadius) {
+                    if (selectedPurgeMode === 'break') {
+                        cState.current = cipherChars[Math.floor(Math.random() * cipherChars.length)];
+                        cState.opacity = 0.4;
+                        setTimeout(() => { cState.isEased = true; }, 80);
+                    } else if (selectedPurgeMode === 'noise') {
+                        cState.pVx = (Math.random() - 0.5) * 2;
+                        cState.pVy = -Math.random() * 2;
+                        cState.isEased = true; 
+                    }
+                }
+            });
+        });
+    }
+
+    function triggerCoreBurst() {
+        const CX = W / 2; const CY = H / 2;
+        
+        const charStep = 13 * unit();
+
+        floatingWords.forEach((word) => {
+            word.isBursting = true;
+            word.chars.forEach((cState, index) => {
+                let charX = word.x + (index * charStep);
+                let ang = Math.atan2(CY - word.y, CX - charX);
+                cState.pVx = Math.cos(ang) * -(3 + Math.random() * 7);
+                cState.pVy = Math.sin(ang) * -(3 + Math.random() * 7);
+            });
+        });
+
+        setTimeout(() => { triggerAbsoluteZero(); }, 1800);
+    }
+
+    let checkTimeout;
+    function calculateProgress() {
+        if (isFullyCleared || !selectedPurgeMode || selectedPurgeMode === 'burst') return;
+
+        clearTimeout(checkTimeout);
+        checkTimeout = setTimeout(() => {
+            let activeChars = 0;
+            floatingWords.forEach(w => { w.chars.forEach(c => { if (!c.isEased) activeChars++; }); });
+
+            let destroyedChars = totalInitialCharacters - activeChars;
+            let percent = Math.min(100, Math.round((destroyedChars / totalInitialCharacters) * 100));
+
+            if (percent >= 75) triggerAbsoluteZero();
+        }, 80);
+    }
+
+    function triggerAbsoluteZero() {
+        isFullyCleared = true;
+        controlContainer.style.display = "none"; guideTxt.style.opacity = 0;
+        
+        setTimeout(() => {
+            guideTxt.innerHTML = "당신을 구속하던 정보 카오스가 영도로 폭멸되었습니다.<br>0.0Hz의 완전한 고요함을 안식하세요.";
+            guideTxt.style.opacity = 0.35;
+        }, 1200);
+
+        overlayCanvas.style.transition = 'opacity 2.5s cubic-bezier(0.25, 1, 0.5, 1)'; overlayCanvas.style.opacity = 0;
+    }
+
+    function handleStart(e) { isDrawing = true; handleMove(e); }
+    function handleMove(e) {
+        if (!isDrawing || isFullyCleared) return;
+        let clientX = e.clientX || (e.touches && e.touches[0].clientX);
+        let clientY = e.clientY || (e.touches && e.touches[0].clientY);
+        checkAndEraseCipher(clientX, clientY);
+    }
+    function handleStop() { if (isDrawing) { isDrawing = false; calculateProgress(); } }
+
+    overlayCanvas.addEventListener('mousedown', handleStart); overlayCanvas.addEventListener('mousemove', handleMove); window.addEventListener('mouseup', handleStop);
+    overlayCanvas.addEventListener('touchstart', handleStart); overlayCanvas.addEventListener('touchmove', handleMove); window.addEventListener('touchend', handleStop);
+
+    resize(); drawBackgroundCosmos(); drawCipherOverlay();
+  </script>
+</body>
+</html>

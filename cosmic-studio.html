@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COSMIC STUDIO</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020204;
+      font-family: 'SF Mono', 'Courier New', Courier, monospace;
+      color: #fff;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .ui-wrapper {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .object-manager {
+      position: absolute;
+      top: clamp(12px, 3vw, 24px);
+      right: clamp(12px, 3vw, 24px);
+      width: clamp(150px, 26%, 200px);
+      max-height: clamp(140px, 38%, 220px);
+      background: rgba(5, 5, 10, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: clamp(8px, 1.5vw, 12px);
+      backdrop-filter: blur(15px);
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .object-manager h2 {
+      font-size: clamp(0.58rem, 0.95vw, 0.68rem);
+      color: rgba(255, 255, 255, 0.4);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .node-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .node-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(0.62rem, 1vw, 0.72rem);
+      letter-spacing: 0.06em;
+      padding: 5px 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 5px;
+      border-left: 3px solid transparent;
+      animation: fadeIn 0.4s ease forwards;
+    }
+    .node-item .del-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.7rem;
+      padding: 0 4px;
+      transition: color 0.2s;
+    }
+    .node-item .del-btn:hover { color: #ff3b55; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .control-panel {
+      position: absolute;
+      bottom: clamp(18px, 5%, 28px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 2vw, 16px);
+      background: rgba(5, 5, 10, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: clamp(6px, 1.2vw, 8px) clamp(12px, 2.2vw, 18px);
+      border-radius: 24px;
+      backdrop-filter: blur(15px);
+      pointer-events: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .control-panel:focus-within { border-color: rgba(255, 255, 255, 0.35); }
+    .control-panel input[type="text"] {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: clamp(0.72rem, 1.2vw, 0.82rem);
+      width: clamp(90px, 18vw, 130px);
+      letter-spacing: 0.06em;
+    }
+    .control-panel input[type="text"]::placeholder { color: rgba(255, 255, 255, 0.25); }
+    .color-picker-wrapper {
+      cursor: pointer;
+      font-size: clamp(0.62rem, 1vw, 0.72rem);
+      letter-spacing: 0.06em;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+    .inject-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.75);
+      font-family: inherit;
+      font-size: clamp(0.62rem, 1vw, 0.72rem);
+      padding: 5px 12px;
+      border-radius: 18px;
+      cursor: pointer;
+      letter-spacing: 0.14em;
+      transition: all 0.3s;
+    }
+    .inject-btn:hover {
+      background: #fff;
+      color: #000;
+      border-color: #fff;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+    }
+    .empty-guide {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: rgba(255, 255, 255, 0.15);
+      font-size: clamp(0.62rem, 1.1vw, 0.78rem);
+      letter-spacing: 0.2em;
+      pointer-events: none;
+      text-align: center;
+      font-family: sans-serif;
+      transition: opacity 0.5s;
+      width: 80%;
+    }
+    .is-glitching { animation: shake 0.08s infinite; }
+    @keyframes shake {
+      0% { transform: translate(0.5px, -0.5px); }
+      50% { transform: translate(-0.5px, 0.5px); }
+      100% { transform: translate(0.5px, 0.5px); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="cosmic_canvas"></canvas>
+
+  <div class="ui-wrapper">
+    <span id="nodeCount" hidden aria-hidden="true">ELEMENTS: 0</span>
+
+    <div class="object-manager">
+      <h2>Matrix List</h2>
+      <ul class="node-list" id="nodeListContainer"></ul>
+    </div>
+
+    <div class="empty-guide" id="emptyGuide">소우주가 비어 있습니다. 좋아하는 단어를 인젝션하세요.</div>
+
+    <div class="control-panel">
+      <div class="color-picker-wrapper" id="colorToggleBtn" style="color: #ffffff;">
+        [HEX: <span id="colorHexLabel" style="font-weight: 700; text-shadow: 0 0 8px #fff;">#FFFFFF</span>]
+      </div>
+      <input type="text" id="cosmicInput" maxlength="10" placeholder="단어 입력..." autocomplete="off">
+      <button class="inject-btn" id="injectBtn" type="button">INJECT</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ENGINE_KEY = '__cosmicStudioRuntime';
+      if (window[ENGINE_KEY]?.cleanup) {
+        window[ENGINE_KEY].cleanup();
+      }
+
+      let rafId = null;
+      let active = true;
+
+      window[ENGINE_KEY] = {
+        cleanup() {
+          active = false;
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        },
+      };
+
+      const BOX_W = 900;
+      const BOX_H = 550;
+
+      const canvas = document.getElementById('cosmic_canvas');
+      const ctx = canvas.getContext('2d');
+      const cosmicInput = document.getElementById('cosmicInput');
+      const colorToggleBtn = document.getElementById('colorToggleBtn');
+      const colorHexLabel = document.getElementById('colorHexLabel');
+      const injectBtn = document.getElementById('injectBtn');
+      const nodeCountLabel = document.getElementById('nodeCount');
+      const nodeListContainer = document.getElementById('nodeListContainer');
+      const emptyGuide = document.getElementById('emptyGuide');
+
+      let W = 0;
+      let H = 0;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function unit() {
+        return Math.min(W / BOX_W, H / BOX_H);
+      }
+
+      const cosmicColors = ['#FFFFFF', '#00FFAA', '#FF3B55', '#AA8C3C', '#229455', '#64FFB4', '#FF6478', '#E6C86E'];
+      let currentColorIndex = 0;
+      let currentActiveColor = cosmicColors[0];
+      let isColorGlitching = false;
+
+      colorToggleBtn.addEventListener('click', () => {
+        if (isColorGlitching) {
+          return;
+        }
+        isColorGlitching = true;
+        colorHexLabel.classList.add('is-glitching');
+
+        currentColorIndex = (currentColorIndex + 1) % cosmicColors.length;
+        const targetColor = cosmicColors[currentColorIndex];
+        currentActiveColor = targetColor;
+
+        let frame = 0;
+        const cipherChars = '0123456789ABCDEF#';
+
+        const interval = setInterval(() => {
+          frame += 1;
+          let glitchStr = '#';
+          for (let i = 0; i < 6; i++) {
+            glitchStr += cipherChars[Math.floor(Math.random() * cipherChars.length)];
+          }
+          colorHexLabel.innerText = glitchStr;
+          colorToggleBtn.style.color = glitchStr;
+          colorHexLabel.style.textShadow = `0 0 8px ${glitchStr}`;
+
+          if (frame > 12) {
+            clearInterval(interval);
+            colorHexLabel.innerText = targetColor;
+            colorToggleBtn.style.color = targetColor;
+            colorHexLabel.style.textShadow = `0 0 8px ${targetColor}`;
+            colorHexLabel.classList.remove('is-glitching');
+            isColorGlitching = false;
+          }
+        }, 30);
+      });
+
+      let rotX = 0.3;
+      let rotY = 0;
+      let targetRotX = 0.3;
+      let targetRotY = 0;
+      let isDragging = false;
+      let prevMouseX;
+      let prevMouseY;
+
+      window.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.control-panel') || e.target.closest('.object-manager')) {
+          return;
+        }
+        isDragging = true;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) {
+          return;
+        }
+        const dx = e.clientX - prevMouseX;
+        const dy = e.clientY - prevMouseY;
+        targetRotY += dx * 0.005;
+        targetRotX -= dy * 0.005;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+      });
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      function rotate3D(x, y, z, ax, ay) {
+        const cosY = Math.cos(ay);
+        const sinY = Math.sin(ay);
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const cosX = Math.cos(ax);
+        const sinX = Math.sin(ax);
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+        return [x1, y2, z2];
+      }
+
+      const cipherChars = '!<>-_\\/[]{}—=+*^?#____0123456789';
+      let cosmicNodes = [];
+
+      function processNodeCipher(node) {
+        if (node.isAssembled) {
+          node.curText = node.rawText;
+          return;
+        }
+        node.frame += 1;
+        let result = '';
+        for (let i = 0; i < node.rawText.length; i++) {
+          const targetFrame = i * 6;
+          if (node.frame > targetFrame + 15) {
+            result += node.rawText[i];
+          } else if (node.frame > targetFrame) {
+            result += cipherChars[Math.floor(Math.random() * cipherChars.length)];
+          } else {
+            result += ' ';
+          }
+        }
+        node.curText = result;
+        if (node.frame > node.rawText.length * 6 + 18) {
+          node.isAssembled = true;
+        }
+      }
+
+      function appendNodeToListUI(id, text, color) {
+        const li = document.createElement('li');
+        li.className = 'node-item';
+        li.id = `node-${id}`;
+        li.style.borderLeftColor = color;
+        li.innerHTML = `<span>${text}</span><button class="del-btn" type="button" data-node-id="${id}">[X]</button>`;
+        li.querySelector('.del-btn').addEventListener('click', () => {
+          removeNodeFromMatrix(id);
+        });
+        nodeListContainer.appendChild(li);
+      }
+
+      function removeNodeFromMatrix(id) {
+        const node = cosmicNodes.find((n) => n.id === id);
+        if (!node) {
+          return;
+        }
+        node.isDying = true;
+        node.frame = 50;
+        const li = document.getElementById(`node-${id}`);
+        if (li) {
+          li.style.transition = 'all 0.3s';
+          li.style.opacity = 0;
+          li.style.transform = 'translateX(15px)';
+          setTimeout(() => li.remove(), 300);
+        }
+        setTimeout(() => {
+          cosmicNodes = cosmicNodes.filter((n) => n.id !== id);
+          updateLayoutState();
+        }, 450);
+      }
+
+      function updateLayoutState() {
+        nodeCountLabel.innerText = `ELEMENTS: ${cosmicNodes.length}`;
+        emptyGuide.style.opacity = cosmicNodes.length > 0 ? 0 : 1;
+      }
+
+      function injectPersonalWord() {
+        const word = cosmicInput.value.trim().toUpperCase();
+        if (!word) {
+          return;
+        }
+
+        const u = unit();
+        const uID = Date.now();
+        const chosenColor = currentActiveColor;
+        const newRadius = (130 + Math.random() * 130) * u;
+        const newAngle = Math.random() * Math.PI * 2;
+        const newSpeed = 0.003 + Math.random() * 0.005;
+        const newY = (Math.random() - 0.5) * 160 * u;
+
+        cosmicNodes.push({
+          id: uID,
+          rawText: word,
+          curText: '',
+          y: newY,
+          color: chosenColor,
+          radius: newRadius,
+          angle: newAngle,
+          speed: newSpeed,
+          frame: 0,
+          isAssembled: false,
+          isDying: false,
+        });
+
+        appendNodeToListUI(uID, word, chosenColor);
+        updateLayoutState();
+        cosmicInput.value = '';
+      }
+
+      injectBtn.addEventListener('click', injectPersonalWord);
+      cosmicInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          injectPersonalWord();
+        }
+      });
+
+      function draw() {
+        if (!active) {
+          return;
+        }
+
+        const u = unit();
+        ctx.fillStyle = 'rgba(2, 2, 4, 0.18)';
+        ctx.fillRect(0, 0, W, H);
+
+        const CX = W / 2;
+        const CY = H * 0.48;
+        rotX += (targetRotX - rotX) * 0.07;
+        rotY += (targetRotY - rotY) * 0.07;
+
+        const starGlow = ctx.createRadialGradient(CX, CY, 0, CX, CY, 380 * u);
+        starGlow.addColorStop(0, 'rgba(255, 255, 255, 0.015)');
+        starGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = starGlow;
+        ctx.fillRect(0, 0, W, H);
+
+        const renderQueue = [];
+
+        cosmicNodes.forEach((node) => {
+          node.angle += node.speed;
+          const nX = Math.cos(node.angle) * node.radius;
+          const nZ = Math.sin(node.angle) * node.radius;
+          const [rx, ry, rz] = rotate3D(nX, node.y, nZ, rotX, rotY);
+          const distance = 350;
+          const fov = 400 / (distance + rz);
+
+          if (node.isDying) {
+            node.frame -= 1;
+            let dyingResult = '';
+            for (let i = 0; i < node.rawText.length; i++) {
+              if (Math.random() < (node.frame / 50)) {
+                dyingResult += cipherChars[Math.floor(Math.random() * cipherChars.length)];
+              } else {
+                dyingResult += '•';
+              }
+            }
+            node.curText = dyingResult;
+          } else {
+            processNodeCipher(node);
+          }
+
+          renderQueue.push({
+            sortZ: rz,
+            x: rx * fov + CX,
+            y: ry * fov + CY,
+            fov,
+            text: node.curText,
+            color: node.color,
+            isAssembled: node.isAssembled,
+            isDying: node.isDying,
+          });
+        });
+
+        renderQueue.sort((a, b) => b.sortZ - a.sortZ);
+
+        renderQueue.forEach((item) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(CX, item.y, item.fov * 35 * u, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0.005, 0.025 * item.fov)})`;
+          ctx.setLineDash([1, 8]);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          let alpha = (180 - item.sortZ) / 360;
+          alpha = Math.min(0.9, Math.max(0.15, alpha));
+
+          if (item.isDying) {
+            ctx.fillStyle = `rgba(255, 50, 80, ${alpha * 0.8})`;
+          } else if (!item.isAssembled) {
+            ctx.fillStyle = item.color;
+            ctx.shadowColor = item.color;
+            ctx.shadowBlur = 8;
+          } else {
+            ctx.fillStyle = item.color;
+            ctx.shadowBlur = 0;
+          }
+
+          const currentFontSize = Math.max(9, Math.floor(15 * item.fov * u));
+          ctx.font = `700 ${currentFontSize}px 'SF Mono', monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(item.text, item.x, item.y);
+
+          if (item.isAssembled && !item.isDying) {
+            ctx.strokeStyle = item.color;
+            ctx.globalAlpha = alpha * 0.18;
+            ctx.beginPath();
+            ctx.moveTo(item.x - 10 * u, item.y);
+            ctx.lineTo(item.x + 10 * u, item.y);
+            ctx.moveTo(item.x, item.y - 10 * u);
+            ctx.lineTo(item.x, item.y + 10 * u);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        rafId = requestAnimationFrame(draw);
+      }
+
+      draw();
+    })();
+  </script>
+</body>
+</html>
